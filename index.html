@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwinTone • Pitch matcher</title>
+<meta name="description" content="Match a pitch by ear, then listen to two nearby tones. An experimental audio tool with adjustable spacing and a 15-second timer.">
+<meta name="theme-color" content="#001718">
+<meta property="og:title" content="TwinTone • Pitch matcher">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Tune a single pitch and explore the two tones either side. Start with low device volume. No proven tinnitus cancellation.">
+<meta property="og:url" content="https://mysticalg.github.io/twintone/">
+<meta property="og:image" content="https://mysticalg.github.io/twintone/preview.png">
+<meta property="og:image:alt" content="TwinTone pitch controls with an 8,000 Hz centre and two tones 250 Hz either side">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:dark;--mint:#77fac7;--edge:#397e70;--dim:#b5d3cd;--paper:#f6fbfa;font:16px "Segoe UI",system-ui,sans-serif;color:var(--paper);background:#001718}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#022220,transparent 75%)}main{width:min(810px,93vw);padding:26px 0}
+header,h1,button,.row,.field,.buttons,.readout,.status{display:flex;align-items:center}
+header{justify-content:space-between;margin:0 6px 24px}h1{margin:0;font-size:29px;letter-spacing:-1px;gap:10px}svg{width:24px;height:24px;fill:currentColor}h1 svg{width:45px;height:38px;color:var(--mint)}
+.status{gap:9px;font-variant-numeric:tabular-nums}.status:before{content:"";background:#59857e;width:10px;height:10px;border-radius:50%}.live .status:before{background:var(--mint);box-shadow:0 0 9px #66ffba77}
+button,select,input{font:inherit;color:inherit}button,select{border:1.5px solid var(--edge);border-radius:8px;background:transparent;cursor:pointer;justify-content:center;height:40px;padding:0 10px}option{background:#062623}button:hover,select:hover{background:#104137}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #fff1a6;outline-offset:3px}#help{border-radius:50%;width:29px;height:29px;border-color:currentColor;font-weight:600;margin-left:15px;font-size:18px}
+.display{position:relative;height:205px;background:linear-gradient(#10644335 1px,transparent 1px),linear-gradient(90deg,#10644335 1px,transparent 1px),#002319;background-size:17px 17px;border:1.5px solid #116549;border-radius:14px;color:var(--mint);overflow:hidden;text-align:center}
+.readout{position:absolute;inset:0 0 9%;justify-content:center;flex-direction:column;pointer-events:none}.readout label{letter-spacing:2px;font-size:16px;font-weight:600}.hz{font-size:clamp(34px,6.6vw,58px);font-weight:700;color:white;letter-spacing:-2px;line-height:1.3;margin-top:7px;pointer-events:auto}
+#number{background:transparent;border:0;font:inherit;letter-spacing:inherit;width:5.6ch;text-align:right;padding:0;border-radius:5px;font-variant-numeric:tabular-nums}#number:hover{background:#7affcc0e}
+.peak{position:absolute;width:37%;bottom:12px;font-size:18px;font-weight:600;left:3%}.peak:last-child{left:auto;right:3%}.bars{display:flex;justify-content:center;align-items:end;height:128px;gap:1.45%;margin-bottom:6px}.bars i{width:1.25%;background:linear-gradient(#90ffce,#51e6a9 75%,#198154);border-radius:1px;box-shadow:0 0 9px #34ff9480}.tuning .peak{opacity:.38}.paired .bars{filter:brightness(1.25) drop-shadow(0 0 7px #39eb9566)}
+.row,.field{gap:16px}.row{margin:24px 6px;font-size:18px;font-weight:650}#pitchLabel{margin-right:20px}.row button{font:25px Arial;width:40px;flex:none}select{font-size:16px;font-weight:400;width:104px}
+input[type=range]{appearance:none;margin:0;min-width:0;width:100%;flex:1;height:38px;cursor:pointer;background:linear-gradient(to right,var(--mint) var(--p),#246e5a var(--p)) center/100% 6px no-repeat;border-radius:6px;accent-color:var(--mint)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:var(--mint);box-shadow:0 1px 4px #00191855}
+input[type=range]::-moz-range-thumb{border:none;background:var(--mint);border-radius:50%;width:19px;height:19px}
+.field{flex:1;white-space:nowrap}.field:first-child{flex:1.3;border-right:1px solid var(--edge);padding-right:28px;margin-right:12px}output{color:var(--mint);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.buttons{gap:18px;margin:30px 6px 16px}.buttons button{font-size:21px;font-weight:700;border:2px solid var(--mint);flex:1;gap:12px;height:58px;border-radius:11px}.buttons #pair{flex:1.14;color:#001917;background:var(--mint)}#pair:hover{background:#afffe1}#tune svg{color:var(--mint)}.live #stop{border-color:#ffb4a3;color:#ffc3b6}
+footer{text-align:center;color:var(--dim);font-size:14px;line-height:1.6}#error{color:#ffb9a9}dialog{max-width:min(490px,94vw);background:#052826;color:var(--paper);border:1px solid var(--edge);border-radius:15px;padding:24px;line-height:1.5}dialog::backdrop{background:#000a}h2{margin:0}a{color:var(--mint)}
+@media(max-width:690px){
+main{width:92vw;padding:18px 0}header{margin:0 0 18px}h1{font-size:23px;gap:6px}h1 svg{width:32px}.status{font-size:14px}#help{margin-left:4px}
+.display{height:182px}.readout{bottom:auto;top:12px}.readout label{font-size:12px}.hz{font-size:38px;margin-top:0}.bars{height:58px}.peak{font-size:15px;width:44%}
+.row{margin:16px 0;gap:10px;flex-wrap:wrap;font-size:16px}#pitchLabel{flex:1;margin:0}#pitch{order:5;flex-basis:100%}.field,.field:first-child{border:none;flex-basis:100%;margin:0;padding:0;gap:10px}.field label{min-width:138px}.buttons{margin:18px 0 12px;gap:10px;flex-wrap:wrap}.buttons button{font-size:16px;gap:6px;padding:0 4px;height:48px}.buttons svg{width:18px}#stop{flex-basis:100%}footer{font-size:13px}}
+</style>
+<main>
+<header><h1><svg viewBox="0 0 48 38" fill="none"><path d="M3 17v4m7-9v14m7-19v24m7-28v32m7-28v24m7-19v14m7-9v4" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>TwinTone</h1>
+<div class="status"><span id="state" role="status">Silent</span><span id="time"></span><button id="help" aria-label="Instructions and hearing advice">?</button></div></header>
+<section class="display" aria-label="Selected frequencies">
+<div class="peak"><div class="bars" aria-hidden="true"></div><span id="lower"></span></div>
+<div class="readout"><label for="number">CENTRE PITCH</label><div class="hz"><input id="number" inputmode="numeric" maxlength="6" title="Type a pitch from 500 to 18,000 Hz and press Enter"> Hz</div></div>
+<div class="peak"><div class="bars" aria-hidden="true"></div><span id="upper"></span></div>
+</section>
+<div class="row"><label id="pitchLabel" for="pitch">Pitch</label>
+<button id="minus" aria-label="Lower pitch">−</button><input type="range" min="500" max="18000" value="8000" id="pitch"><button id="plus" aria-label="Raise pitch">+</button>
+<select id="step" aria-label="Pitch step for plus and minus"><option value="1">1 Hz</option><option value="10" selected>10 Hz</option><option value="100">100 Hz</option><option value="500">500 Hz</option></select></div>
+<div class="row"><div class="field"><label for="space">Spacing <output id="distance"></output></label><input type="range" min="10" max="1000" value="250" id="space"></div>
+<div class="field"><label for="volume">Volume <output id="level"></output></label><input type="range" min="0" max="100" value="10" id="volume"></div></div>
+<div class="buttons">
+<button id="tune"><svg viewBox="0 0 24 24"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg>Tune in</button>
+<button id="pair"><svg viewBox="0 0 32 24" style="width:34px"><path d="M2 15C8 16 6 3 12 3S17 21 23 21 26 8 31 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>Activate pair</button>
+<button id="stop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Stop</button>
+</div>
+<footer><div id="error" role="alert"></div>Start with device volume low. Never turn it up to chase a high tone.<br>Stop if ringing worsens or you feel discomfort. Esc stops audio. Auto-stop after 15 seconds.<br>Experimental sound tool. No proven tinnitus cancellation.</footer>
+</main>
+<dialog id="info"><h2>Using TwinTone</h2>
+<p>Turn your device down first. Press <b>Tune in</b> to hear a single quiet sine wave. Adjust Pitch, use − and + with the selected step, or type the centre frequency and press Enter. The pitch and spacing are remembered locally when available.</p>
+<p><b>Activate pair</b> fades out the centre and plays the two displayed pitches together in both ears. Spacing sets the distance in Hz on each side. The bars illustrate the pair, not a measured spectrum.</p>
+<p>Each preview lasts up to 15 seconds. Keep the sound barely audible. The volume percentage is relative to the app’s limited output. Actual loudness depends on your equipment. High tones may be inaudible. Stop instead of boosting them.</p>
+<p>Nearby tones cannot cancel tinnitus like noise-cancelling headphones. <a href="https://www.nice.org.uk/guidance/ng155" target="_blank" rel="noopener">NICE guidance</a> found insufficient evidence to recommend a specific sound therapy.</p>
+<p>See a GP for recurring, persistent or troublesome tinnitus. Request an urgent appointment if it pulses with your heartbeat. After a head injury or with sudden hearing loss, facial weakness or vertigo, go to A&amp;E or call 999. <a href="https://www.nhs.uk/conditions/tinnitus/" target="_blank" rel="noopener">NHS advice</a></p>
+<form method="dialog"><button>Close</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pitch=$('pitch'), spread=$('space'), volume=$('volume'), number=$('number');
+const fmt=n=>n.toLocaleString('en-GB'), seconds=15;
+for(const box of document.querySelectorAll('.bars')){
+ for(let i=-18;i<=18;i++){
+ const bar=document.createElement('i');bar.style.height=(1.4+98*Math.exp(-Math.pow(Math.abs(i)/4,1.42)))+'%';box.append(bar);
+ }
+}
+try{const [f,s]=JSON.parse(localStorage.getItem('twintone.pitch.v1'));if(Number.isInteger(f)&&Number.isInteger(s)){pitch.value=f;spread.value=s}}catch{}
+volume.value=10;
+let ctx,active,serial=0,interval;
+function tones(pair){let f=+pitch.value,d=+spread.value;return pair?[f-d,f+d]:[f]}
+function gain(){return .025*Number(volume.value)/100}
+function draw(){
+ const f=+pitch.value;
+ spread.max=Math.min(1000,f-100);
+ if(+spread.value>+spread.max)spread.value=spread.max;
+ const [lo,hi]=tones(true);
+ number.value=fmt(f);number.style.width=(String(f).length+.65)+'ch';
+ $('lower').textContent=fmt(lo)+' Hz';$('upper').textContent=fmt(hi)+' Hz';
+ $('distance').textContent='±'+fmt(+spread.value)+' Hz';$('level').textContent=volume.value+'%';
+ for(const el of [pitch,spread,volume]){
+ el.style.setProperty('--p',100*(el.value-el.min)/(el.max-el.min)+'%');
+ el.setAttribute('aria-valuetext',el.value+(el===volume?' percent':' Hz'));
+ }
+ if(active){
+ const t=ctx.currentTime,fs=tones(active.pair);
+ if(Math.max(...fs)>=ctx.sampleRate*.49){
+ stop();$('error').textContent='Pitch exceeds the audio device range. Select a lower frequency.';return
+ }
+ active.sources.forEach((o,i)=>o.frequency.setTargetAtTime(fs[i],t,.009));
+ active.level.gain.setTargetAtTime(gain()/fs.length,t,.025);
+ }
+ try{localStorage.setItem('twintone.pitch.v1',JSON.stringify([f,+spread.value]))}catch{}
+}
+draw();
+for(const el of [pitch,spread,volume])el.oninput=()=>{$('error').textContent='';draw()};
+for(const [id,sign] of [['minus',-1],['plus',1]])$(id).onclick=()=>{pitch.value=+pitch.value+sign*Number($('step').value);draw()};
+number.onfocus=()=>{number.value=pitch.value;number.select()};
+number.onblur=()=>{
+ const v=number.value.trim().replace(/,/g,'');
+ if(/^\d+$/.test(v)&&+v>=500&&+v<=18000){pitch.value=v;$('error').textContent=''}
+ else{stop();$('error').textContent='Enter a pitch from 500 to 18,000 Hz.'}
+ draw()
+};
+number.onkeydown=e=>{if(e.key==='Enter')number.blur()};
+function stop(){
+ serial++;clearInterval(interval);
+ if(active){
+ const t=ctx.currentTime;
+ active.release.gain.setTargetAtTime(0,t,.006);
+ active.sources.forEach(o=>o.stop(Math.min(active.end,t+.045)));
+ active=null;
+ }
+ document.body.className='';$('state').textContent='Silent';$('time').textContent='';
+}
+async function play(pair){
+ if(active?.pair===pair)return;
+ stop();const token=serial;
+ if($('error').textContent.startsWith('Enter')){$('error').textContent='';return}
+ $('error').textContent='';
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();
+ await ctx.resume();
+ if(token!==serial||document.hidden)return;
+ const fs=tones(pair);
+ if(Math.max(...fs)>=ctx.sampleRate*.49){$('error').textContent='Pitch exceeds the audio device range. Select a lower frequency.';return}
+ const start=ctx.currentTime+.05,end=start+seconds;
+ const level=ctx.createGain(),env=ctx.createGain(),release=ctx.createGain();
+ level.gain.value=gain()/fs.length;
+ env.gain.setValueAtTime(0,start).linearRampToValueAtTime(1,start+.24).setValueAtTime(1,end-.25).linearRampToValueAtTime(0,end);
+ level.connect(env).connect(release).connect(ctx.destination);
+ const sources=fs.map(hz=>{
+ const o=ctx.createOscillator();o.frequency.value=hz;o.connect(level);o.start(start);o.stop(end);return o});
+ active={pair,sources,level,release,end};
+ sources[0].onended=()=>{release.disconnect();if(token===serial){active=null;stop()}};
+ document.body.className=pair?'live paired':'live tuning';
+ $('state').textContent=pair?'Pair':'Tuning';
+ const tick=()=>{$('time').textContent=Math.min(seconds,Math.max(0,Math.ceil(end-ctx.currentTime)))+'s'};
+ tick();interval=setInterval(tick,100);
+ }catch{stop();$('error').textContent='Audio unavailable. Check the output device or try Chrome or Edge.'}
+}
+$('tune').onclick=()=>play(false);$('pair').onclick=()=>play(true);$('stop').onclick=stop;
+$('help').onclick=()=>{stop();$('info').showModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){stop();if(document.activeElement===number){number.value=pitch.value;number.blur()}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);window.addEventListener('blur',stop);
+</script></html>
+
+
