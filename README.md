@@ -11,7 +11,9 @@ A pitch matcher for comparing a single tone with two equally spaced tones either
 1. Turn down your device first. Keep the sound barely audible. Never raise the volume to find a high frequency you cannot hear.
 2. Press **Tune in**. Drag the pitch slider, type a frequency in the centre display, or use the plus and minus buttons with a step as small as 1 Hz.
 3. Set **Spacing**. For example, 8,000 Hz with ±250 Hz gives 7,750 Hz and 8,250 Hz.
-4. Press **Activate pair** to replace the centre tone with both nearby tones in both ears. Press **Stop** or Escape to end playback. Tuning has no timer. The pair stops automatically after 15 seconds. Leaving the window stops either mode.
+4. Press **Activate pair** to replace the centre tone with both nearby tones on the selected output. Press **Stop** or Escape to end playback. Tuning has no timer. The pair stops automatically after 15 seconds. Leaving the window stops either mode.
+
+**Output** defaults to Both. Choose Left or Right to send the entire signal to just one stereo channel. Switching during playback preserves the pitch, volume setting and pair timer. Mono settings can mix channels. Room reflections still affect the sound, and either speaker can reach both ears. This is not a hearing test.
 
 The 500–18,000 Hz range is a software setting. Actual output and loudness depend on your hardware. Stop if the sound is uncomfortable or the ringing gets worse.
 

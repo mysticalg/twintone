@@ -33,6 +33,17 @@ footer{text-align:center;color:var(--dim);font-size:14px;line-height:1.6}#error{
 main{width:92vw;padding:18px 0}header{margin:0 0 18px}h1{font-size:23px;gap:6px}h1 svg{width:32px}.status{font-size:14px}#help{margin-left:4px}
 .display{height:182px}.readout{bottom:auto;top:12px}.readout label{font-size:12px}.hz{font-size:38px;margin-top:0}.bars{height:58px}.peak{font-size:15px;width:44%}
 .row{margin:16px 0;gap:10px;flex-wrap:wrap;font-size:16px}#pitchLabel{flex:1;margin:0}#pitch{order:5;flex-basis:100%}.field,.field:first-child{border:none;flex-basis:100%;margin:0;padding:0;gap:10px}.field label{min-width:138px}.buttons{margin:18px 0 12px;gap:10px;flex-wrap:wrap}.buttons button{font-size:16px;gap:6px;padding:0 4px;height:48px}.buttons svg{width:18px}#stop{flex-basis:100%}footer{font-size:13px}}
+.route{display:flex;margin:0 6px;align-items:center;gap:24px;font-weight:650;font-size:18px}
+.bank{display:flex;flex:1;border:1px solid var(--edge);border-radius:9px;overflow:hidden}
+.bank label{flex:1;position:relative;cursor:pointer}
+.bank input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.bank span{display:grid;place-items:center;height:42px;color:var(--dim);font-size:16px}
+.bank label+label{border-left:1px solid var(--edge)}
+.bank label:hover span{background:#104137}
+.bank input:checked+span{background:var(--mint);color:#001917}
+.bank input:focus-visible+span{outline:3px solid #ffb457;outline-offset:-4px}
+@media(max-width:690px){.route{margin:0;gap:12px;font-size:16px}.bank span{font-size:15px}}
+@media(max-height:740px){main{padding:12px 0}.buttons{margin-top:16px}header{margin-bottom:13px}.row{margin-block:12px}}
 </style>
 <main>
 <header><h1><svg viewBox="0 0 48 38" fill="none"><path d="M3 17v4m7-9v14m7-19v24m7-28v32m7-28v24m7-19v14m7-9v4" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>TwinTone</h1>
@@ -47,6 +58,12 @@ main{width:92vw;padding:18px 0}header{margin:0 0 18px}h1{font-size:23px;gap:6px}
 <select id="step" aria-label="Pitch step for plus and minus"><option value="1">1 Hz</option><option value="10" selected>10 Hz</option><option value="100">100 Hz</option><option value="500">500 Hz</option></select></div>
 <div class="row"><div class="field"><label for="space">Spacing <output id="distance"></output></label><input type="range" min="10" max="1000" value="250" id="space"></div>
 <div class="field"><label for="volume">Volume <output id="level"></output></label><input type="range" min="0" max="100" value="10" id="volume"></div></div>
+<div class="route" role="radiogroup" aria-labelledby="outLabel">
+<span id="outLabel">Output</span><div class="bank">
+<label><input type="radio" name="route" value="left"><span>Left</span></label>
+<label><input type="radio" name="route" value="both" checked autocomplete="off"><span>Both</span></label>
+<label><input type="radio" name="route" value="right"><span>Right</span></label>
+</div></div>
 <div class="buttons">
 <button id="tune"><svg viewBox="0 0 24 24"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg>Tune in</button>
 <button id="pair"><svg viewBox="0 0 32 24" style="width:34px"><path d="M2 15C8 16 6 3 12 3S17 21 23 21 26 8 31 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>Activate pair</button>
@@ -56,7 +73,8 @@ main{width:92vw;padding:18px 0}header{margin:0 0 18px}h1{font-size:23px;gap:6px}
 </main>
 <dialog id="info"><h2>Using TwinTone</h2>
 <p>Turn your device down first. Press <b>Tune in</b> to hear a single quiet sine wave. Adjust Pitch, use − and + with the selected step, or type the centre frequency and press Enter. The pitch and spacing are remembered locally when available.</p>
-<p><b>Activate pair</b> fades out the centre and plays the two displayed pitches together in both ears. Spacing sets the distance in Hz on each side. The bars illustrate the pair, not a measured spectrum.</p>
+<p><b>Activate pair</b> fades out the centre and plays the two displayed pitches together on the selected output. Spacing sets the distance in Hz on each side. The bars illustrate the pair, not a measured spectrum.</p>
+<p><b>Output</b> routes all tones to Left, Both or Right. You can switch during playback. Use a stereo output. Mono audio settings or hardware can mix channels. Each speaker can reach both ears, and room reflections can still affect what you hear. This is not a hearing test.</p>
 <p>Tune in plays continuously until you press Stop or Escape, switch modes or leave the window. The pair plays for up to 15 seconds. Keep the sound barely audible. The volume percentage is relative to the app’s limited output. Actual loudness depends on your equipment. High tones may be inaudible. Stop instead of boosting them.</p>
 <p>Nearby tones cannot cancel tinnitus like noise-cancelling headphones. <a href="https://www.nice.org.uk/guidance/ng155" target="_blank" rel="noopener">NICE guidance</a> found insufficient evidence to recommend a specific sound therapy.</p>
 <p>See a GP for recurring, persistent or troublesome tinnitus. Request an urgent appointment if it pulses with your heartbeat. After a head injury or with sudden hearing loss, facial weakness or vertigo, go to A&amp;E or call 999. <a href="https://www.nhs.uk/conditions/tinnitus/" target="_blank" rel="noopener">NHS advice</a></p>
@@ -108,6 +126,18 @@ number.onblur=()=>{
  draw()
 };
 number.onkeydown=e=>{if(e.key==='Enter')number.blur()};
+function route(gates,initial=false){
+ const side=document.querySelector('input[name="route"]:checked').value;
+ gates.forEach((g,i)=>{
+  const target=Number(side==='both'||side===(i?'right':'left'));
+  if(initial)g.gain.value=target;
+  else g.gain.setTargetAtTime(target,ctx.currentTime,.008);
+ });
+}
+for(const radio of document.querySelectorAll('input[name="route"]')){
+ radio.checked=radio.value==='both';
+ radio.onchange=()=>{if(active)route(active.gates)};
+}
 function stop(){
  serial++;clearInterval(interval);
  if(active){
@@ -134,11 +164,15 @@ async function play(pair){
  level.gain.value=gain()/fs.length;
  env.gain.setValueAtTime(0,start).linearRampToValueAtTime(1,start+.24);
  if(pair)env.gain.setValueAtTime(1,end-.25).linearRampToValueAtTime(0,end);
- level.connect(env).connect(release).connect(ctx.destination);
+ const merger=ctx.createChannelMerger(2),gates=[ctx.createGain(),ctx.createGain()];
+ route(gates,true);
+ level.connect(env).connect(release);
+ gates.forEach((gate,i)=>release.connect(gate).connect(merger,0,i));
+ merger.connect(ctx.destination);
  const sources=fs.map(hz=>{
  const o=ctx.createOscillator();o.frequency.value=hz;o.connect(level);o.start(start);if(pair)o.stop(end);return o});
- active={pair,sources,level,release,end};
- sources[0].onended=()=>{release.disconnect();if(token===serial){active=null;stop()}};
+ active={pair,sources,level,release,end,gates};
+ sources[0].onended=()=>{release.disconnect();merger.disconnect();if(token===serial){active=null;stop()}};
  document.body.className=pair?'live paired':'live tuning';
  $('state').textContent=pair?'Pair':'Tuning';
  const tick=()=>{$('time').textContent=Math.min(seconds,Math.max(0,Math.ceil(end-ctx.currentTime)))+'s'};
